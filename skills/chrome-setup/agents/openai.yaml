@@ -1,0 +1,5 @@
+interface:
+  display_name: "Chrome Setup"
+  short_description: "Provision an employee's managed Chrome once"
+policy:
+  allow_implicit_invocation: false

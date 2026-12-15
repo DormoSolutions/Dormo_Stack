@@ -1,6 +1,6 @@
 ---
 name: dormo-machine
-description: Use at the start of each session and before workstation tasks to size parallel work, preserve Git authorship, handle project credentials and reuse approved Chrome sessions. Use for browser setup, local CDP discovery, automation, screenshots and debugging.
+description: Use at session start and before workstation tasks to check resources, preserve Git authorship, handle project credentials and reuse the approved persistent Chrome session for browser actions, testing, screenshots and debugging.
 ---
 
 # Dormo Machine
@@ -8,11 +8,10 @@ description: Use at the start of each session and before workstation tasks to si
 ## Size work to the machine
 
 At session startup, use the operating system's read-only resource monitors
-to check available CPU capacity, memory, disk space and current workload.
-Account for existing work when deciding
-how many authorized subagents, builds, tests and watchers to run at once.
-Leave enough headroom for the machine to stay responsive. When unsure,
-run fewer jobs in parallel.
+to check CPU load, available memory, free disk space, uptime and current
+workload. Start with one heavy job and keep watchers to a minimum. Increase
+parallelism only when there is headroom. Delegate only when explicitly
+requested by the user or applicable instructions.
 
 ## Preserve Git authorship
 
@@ -22,7 +21,7 @@ dedicated agent notes if the repository maintains them.
 
 ## Handle project credentials
 
-When a task needs credentials, list the repository's `.env.*` filenames
+When a task needs credentials, list the repository's `.env*` filenames
 without displaying their contents. Look for the appropriate local or
 developer-specific file and confirm the target account and environment.
 Use the project's usual secret loader to supply only the credentials needed
@@ -32,19 +31,27 @@ include them in reports, or send them to unrelated services.
 
 ## Connect to Chrome
 
-Use **only** `$chrome-devtools-cli` and the `chrome-devtools` CLI for all
-browser work, including public sites, local testing, screenshots, debugging
-and signed-in tasks. Keep profile names, service names and ports local.
+For browser actions, use `$chrome-devtools-cli` with the workstation's
+provisioned `chrome-devtools` command. The launcher selects the current
+user's dedicated profile and daemon. The daemon owns the private Chrome
+pipe. Profile names, paths and session IDs stay local.
 
-1. Prefer the workstation's configured agent browser. Check its service or
-   launcher and start it if needed. With the CLI configured for that browser,
-   run `chrome-devtools list_pages`. If it connects, proceed to the task.
-2. Use the current operating system's tools to discover local Chrome DevTools Protocol (CDP) ports and ask the user to choose if the approved session is unclear.
-3. For a new CLI connection, replace `<url>` with the selected loopback URL
-   in `chrome-devtools start --browserUrl "<url>"`. Verify the endpoint
-   with `chrome-devtools list_pages`. Leave any active shared daemon alone.
-   If the connection fails, check the service and launcher settings. Never
-   open a second browser against a running profile or silently switch profiles.
+1. Resolve `chrome-devtools` in the current user's shell. Check that it
+   resolves to the trusted workstation launcher or a CLI with a persistent
+   user configuration. Inspect only the relevant launcher settings if
+   necessary. A package on PATH alone is insufficient. An unconfigured
+   CLI can create a temporary browser on the first tool call.
+2. Run `chrome-devtools status` through that command. Check its reported
+   state, since a stopped daemon can still return a successful exit code.
+   If the running session conflicts with the configured target, stop.
+3. Run `chrome-devtools list_pages` through the same command. This reuses
+   the daemon or starts the configured browser on demand. Keep using the
+   same controller for the whole task. Never issue `start` to test a
+   running session because it can restart the daemon.
+4. If the controller is missing, ambiguous, unconfigured or fails, stop
+   browser work and report the failed check to the workstation owner.
+   Never guess a profile, scan ports or pipes, try another daemon,
+   install a replacement or launch a fallback browser.
 
 ## Share signed-in sessions safely
 
@@ -53,12 +60,14 @@ and signed-in tasks. Keep profile names, service names and ports local.
   two-factor authentication and account recovery on the user's own device.
 - Open a separate tab per task with `chrome-devtools new_page "<url>"`.
   Record the page ID and pass it explicitly to subsequent commands. Verify
-  the target and account before making changes. Keep cookies, credentials
-  and unrelated page details private.
-- If sign-in is needed, leave the tab open for the user to take over through
-  the workstation's approved access method. Let them complete personal
-  verification on their own device.
-- Close only your temporary tabs. Preserve shared sign-ins and browser data
-  unless explicitly asked to sign out or clear them. If you started the
-  browser and nobody else is using it, stop it through the same launcher.
-  Never stop or restart a shared CLI daemon while another task is active.
+  the target and account before making changes. Keep cookies, credentials,
+  session identifiers and unrelated page details private.
+- Once connected, prefer relevant site-provided WebMCP tools in that tab.
+  Use accessibility snapshots, DOM interaction or screenshots as needed.
+- For sign-in, CAPTCHA, MFA or final verification, leave the relevant tab
+  selected and pause. Let the user take over locally or through their
+  approved remote desktop. Never request passwords or codes in chat.
+  Confirm the intended account and page before resuming.
+- Close only your temporary tabs. Leave the shared daemon, browser and
+  sign-ins intact, even if this task started them. Get explicit permission
+  before stopping or restarting the browser or clearing its data.
