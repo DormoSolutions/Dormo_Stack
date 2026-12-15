@@ -4,7 +4,7 @@ Choose one or more agent skills for your workstation or project.
 
 | Skill | When to use it | Requires |
 | --- | --- | --- |
-| [`dormo-machine`](skills/dormo-machine/SKILL.md) | Apply local settings and share an approved Chrome session. Includes commands to find the active port or probe for a free one. | [Chrome DevTools CLI](#machine-setup) |
+| [`dormo-machine`](skills/dormo-machine/SKILL.md) | Plan parallel work, preserve Git authorship, handle credentials and choose an approved Chrome session. | [Chrome DevTools CLI](#machine-setup) |
 | [`dormo-web`](skills/dormo-web/SKILL.md) | Start every frontend task with Modern Web Guidance and build type-safe contracts from validation schemas. | [Two web skills](#web-setup) |
 | [`dormo-data-science`](skills/dormo-data-science/SKILL.md) | Reproduce Python environments, check for updates and advisories, and migrate deprecated APIs. | [uv](#data-science-setup) |
 
@@ -41,10 +41,11 @@ npx skills add ChromeDevTools/chrome-devtools-mcp --skill chrome-devtools-cli
 npm install --global chrome-devtools-mcp@latest
 ```
 
-Keep local resource limits, browser startup commands and the approved agent
-profile in `~/.agents/AGENTS.md` on each workstation. See the
-[connection steps](skills/dormo-machine/SKILL.md#connect-to-chrome) for port
-discovery. Follow [Chrome's guidance on dedicated debugging profiles](https://developer.chrome.com/blog/remote-debugging-port).
+The machine skill includes the workstation rules for Linux, Windows and
+macOS. No separate machine instructions file is required. Follow the
+[connection steps](skills/dormo-machine/SKILL.md#connect-to-chrome)
+to select and verify the approved session. Keep browser
+configuration local and follow [Chrome's guidance on dedicated debugging profiles](https://developer.chrome.com/blog/remote-debugging-port).
 
 ### Web setup
 
@@ -69,7 +70,7 @@ instructions, add the relevant lines to your project's `AGENTS.md` so the
 agent knows which skills to load even when a prompt omits their names.
 
 ```markdown
-- Before each task, use $dormo-machine and read ~/.agents/AGENTS.md if present.
+- Before each task, use $dormo-machine.
   For browser work, use only $chrome-devtools-cli.
 - Use $dormo-web for web development. Always run $modern-web-guidance first
   on frontend tasks. Use $validation-driven-development before defining
