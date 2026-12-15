@@ -4,7 +4,8 @@ Choose one or more agent skills for your workstation or project.
 
 | Skill | When to use it | Requires |
 | --- | --- | --- |
-| [`dormo-machine`](skills/dormo-machine/SKILL.md) | Plan parallel work, preserve Git authorship, handle credentials and choose an approved Chrome session. | [Chrome DevTools CLI](#machine-setup) |
+| [`dormo-machine`](skills/dormo-machine/SKILL.md) | Check workstation resources, preserve Git authorship, handle credentials and reuse the managed browser. | [Machine setup](#machine-setup) |
+| [`chrome-setup`](skills/chrome-setup/SKILL.md) | One-time workstation provisioning by the administrator. Remove after verification. | [Machine setup](#machine-setup) |
 | [`dormo-web`](skills/dormo-web/SKILL.md) | Start every frontend task with Modern Web Guidance and build type-safe contracts from validation schemas. | [Two web skills](#web-setup) |
 | [`dormo-data-science`](skills/dormo-data-science/SKILL.md) | Reproduce Python environments, check for updates and advisories, and migrate deprecated APIs. | [uv](#data-science-setup) |
 
@@ -34,18 +35,30 @@ run `npx skills add DormoSolutions/Dormo_Stack --list`.
 
 ### Machine setup
 
-Install the browser skill and, if missing, the CLI executable.
+For a new computer, install the temporary setup skill and invoke
+`$chrome-setup` in the employee's desktop session. If Node.js, npm or Git
+is missing, install those prerequisites before using the Skills CLI.
 
 ```sh
-npx skills add ChromeDevTools/chrome-devtools-mcp --skill chrome-devtools-cli
-npm install --global chrome-devtools-mcp@latest
+npx skills add DormoSolutions/Dormo_Stack -g --skill chrome-setup
 ```
 
-The machine skill includes the workstation rules for Linux, Windows and
-macOS. No separate machine instructions file is required. Follow the
-[connection steps](skills/dormo-machine/SKILL.md#connect-to-chrome)
-to select and verify the approved session. Keep browser
-configuration local and follow [Chrome's guidance on dedicated debugging profiles](https://developer.chrome.com/blog/remote-debugging-port).
+The setup agent installs Chrome, the [DevTools CLI](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/cli.md)
+and two permanent skills, `dormo-machine` and `chrome-devtools-cli`. It
+configures the desktop shortcut and CLI to share one persistent profile
+on Linux, macOS or Windows. Profile names and paths stay local.
+
+After testing, the administrator can remove just the setup skill.
+Check that both permanent skills remain available.
+
+```sh
+npx skills remove chrome-setup -g
+npx skills list -g
+```
+
+For routine instruction updates after changes land on the default branch,
+employees run `npx skills update -g dormo-machine`. This refreshes the
+skill without changing their browser configuration or reinstalling setup.
 
 ### Web setup
 
@@ -65,13 +78,18 @@ cadence. Installing a skill does not schedule jobs or update your projects.
 
 ## Make the rules apply consistently
 
-Invoke a skill by name, for example `$dormo-data-science`. For standing
-instructions, add the relevant lines to your project's `AGENTS.md` so the
-agent knows which skills to load even when a prompt omits their names.
+For workstation-wide behavior, keep one standing instruction in the
+agent's user-level `AGENTS.md` or equivalent. Remove older browser routing
+instructions that conflict with the managed launcher.
 
 ```markdown
-- Before each task, use $dormo-machine.
-  For browser work, use only $chrome-devtools-cli.
+- At the start of every session, load and follow $dormo-machine.
+```
+
+Invoke other skills by name or add the relevant lines to the project's
+`AGENTS.md`.
+
+```markdown
 - Use $dormo-web for web development. Always run $modern-web-guidance first
   on frontend tasks. Use $validation-driven-development before defining
   validation or data contracts.
