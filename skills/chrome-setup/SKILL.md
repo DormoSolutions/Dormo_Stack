@@ -158,8 +158,6 @@ guarantee authentication or override account policy.
   If the wrong profile opens, stop, preserve both directories and restore
   the saved launcher settings before retrying.
 - Report the installed versions, skill visibility and test results to
-  the owner. Flag any missing standing instruction to load `$dormo-machine`
-  at session start. The team maintains that single line separately.
-  Once verified, the owner can run `npx skills remove chrome-setup -g` in
-  the account where it was installed. Do not remove the permanent skills
-  or include this setup skill in employee startup instructions.
+  the owner. After verification, the owner can run
+  `npx skills remove chrome-setup -g` in the account where it was installed.
+  Keep both permanent skills installed.

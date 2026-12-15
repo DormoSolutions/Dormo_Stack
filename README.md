@@ -75,23 +75,3 @@ npx skills add DormoSolutions/validation-driven-development --skill validation-d
 check `uv --version`. The skill uses [uv's lockfile workflow](https://docs.astral.sh/uv/concepts/projects/sync/)
 and checks whether `uv audit` is available. It recommends a regular review
 cadence. Installing a skill does not schedule jobs or update your projects.
-
-## Make the rules apply consistently
-
-For workstation-wide behavior, keep one standing instruction in the
-agent's user-level `AGENTS.md` or equivalent. Remove older browser routing
-instructions that conflict with the managed launcher.
-
-```markdown
-- At the start of every session, load and follow $dormo-machine.
-```
-
-Invoke other skills by name or add the relevant lines to the project's
-`AGENTS.md`.
-
-```markdown
-- Use $dormo-web for web development. Always run $modern-web-guidance first
-  on frontend tasks. Use $validation-driven-development before defining
-  validation or data contracts.
-- Use $dormo-data-science for Python data work and dependency reviews.
-```
