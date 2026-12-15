@@ -1,0 +1,3 @@
+interface:
+  display_name: "Dormo Machine"
+  short_description: "Use local settings and the approved Chrome session"
